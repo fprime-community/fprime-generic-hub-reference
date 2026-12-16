@@ -86,8 +86,36 @@ jobs:
         run: fprime-util generate 2>&1 | output-cleaner
         shell: bash
       - name: "Build"
+        id: build
         run: fprime-util build -j8 2>&1 | output-cleaner
         shell: bash
+      # F´ component checklist 5.2: the F´ components this topology instantiates were built into a
+      # deployment. Recorded for the exact F´ commit a dispatcher asked for; the nasa/fprime
+      # external-CI orchestrator relays the record to that commit's checklists.
+      - name: "Checklist evidence (DeploymentA)"
+        if: always() && github.event_name == 'workflow_dispatch'
+        uses: nasa/fprime-actions/checklist-evidence@devel
+        with:
+          kind: deployment
+          status: ${{ steps.build.outcome }}
+          project: lib/fprime
+          root: "."
+          name: DeploymentA
+          platform: Linux
+          topology: FprimeGenericHubReference.DeploymentA.DeploymentA
+          commit: ${{ inputs.fprime_ref }}
+      - name: "Checklist evidence (DeploymentB)"
+        if: always() && github.event_name == 'workflow_dispatch'
+        uses: nasa/fprime-actions/checklist-evidence@devel
+        with:
+          kind: deployment
+          status: ${{ steps.build.outcome }}
+          project: lib/fprime
+          root: "."
+          name: DeploymentB
+          platform: Linux
+          topology: FprimeGenericHubReference.DeploymentB.DeploymentB
+          commit: ${{ inputs.fprime_ref }}
       - name: "Set up runtime config variables"
         shell: bash
         run: |
